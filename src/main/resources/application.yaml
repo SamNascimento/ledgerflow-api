@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: ledgerflow-api
+  config:
+    # O mesmo .env lido pelo Docker Compose; variáveis de ambiente reais têm precedência.
+    import: optional:file:.env[.properties]
+  datasource:
+    url: jdbc:postgresql://127.0.0.1:5432/${POSTGRES_DB:ledgerflow}
+    username: ${POSTGRES_USER:ledgerflow}
+    # Sem valor padrão de propósito: a senha nunca fica no repositório.
+    password: ${POSTGRES_PASSWORD}
+  jpa:
+    # O schema pertence ao Flyway; o Hibernate apenas confere o mapeamento.
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never

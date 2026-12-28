@@ -1,0 +1,25 @@
+name: ledgerflow
+
+services:
+  postgres:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ledgerflow}
+      POSTGRES_USER: ${POSTGRES_USER:-ledgerflow}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no arquivo .env (veja .env.example)}
+    ports:
+      # Somente loopback: o banco não fica acessível pela rede.
+      - "127.0.0.1:5432:5432"
+    volumes:
+      # A partir do PostgreSQL 18 a imagem espera o volume neste caminho, e não em .../data.
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      # O -h força TCP: durante a inicialização a imagem sobe um servidor temporário
+      # que só atende no socket e daria um falso "pronto".
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres-data:
