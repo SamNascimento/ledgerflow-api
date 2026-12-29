@@ -171,7 +171,7 @@ Constraints importantes:
 - valor maior que zero
 - saldo de conta de cliente maior ou igual a zero
 - chave de idempotência única por operação e escopo definido
-- débitos e créditos balanceados por lançamento, validado na aplicação e conferido por testes
+- débitos e créditos balanceados por lançamento, validado no domínio, garantido por constraint trigger diferida e conferido por testes
 - referências íntegras entre contas, transferências e lançamentos
 
 ## Testes obrigatórios
