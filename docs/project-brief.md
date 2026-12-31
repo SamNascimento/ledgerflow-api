@@ -98,7 +98,9 @@ Regras:
 
 - criar conta
 - consultar conta e saldo
-- bloquear e desbloquear conta, se isso não atrasar o núcleo transacional
+- bloquear e desbloquear conta (fase 2.5)
+- conta bloqueada não recebe débito nem crédito
+- a conta interna de compensação não pode ser bloqueada
 
 ### Depósito
 
@@ -134,6 +136,8 @@ Regras:
 ```http
 POST /api/v1/accounts
 GET  /api/v1/accounts/{accountId}
+PATCH /api/v1/accounts/{accountId}/block
+PATCH /api/v1/accounts/{accountId}/activate
 POST /api/v1/accounts/{accountId}/deposits
 POST /api/v1/transfers
 GET  /api/v1/accounts/{accountId}/statement
@@ -207,14 +211,20 @@ Autenticação e autorização entram depois do MVP transacional, com Spring Sec
    - Spring Boot, Gradle Wrapper, Docker Compose com PostgreSQL, health check, README, `CLAUDE.md`, template de PR e CI.
 2. **Modelo de contas e ledger**
    - migrations, entidades, constraints e testes de persistência.
+
+- **Fase 2.5: API de contas e bloqueio** (incluída em 29/12/2026, issue #4)
+   - criar, consultar, bloquear e ativar contas, recusar débito e crédito em conta bloqueada e responder erros em Problem Details.
+   - motivo: o MVP já previa operações de conta, mas nenhuma fase as incluía.
+
 3. **Depósito idempotente**
    - endpoint, caso de uso, lançamento balanceado e testes.
 4. **Transferência transacional**
    - locks, saldo insuficiente, idempotência e testes concorrentes.
+   - pendência da revisão da fase 2.5: `InsufficientBalanceException` ainda não tem tratamento em `AccountExceptionHandler` e responderia 500 `INTERNAL_ERROR`. Mapear para 422 com um código próprio, como `INSUFFICIENT_BALANCE`, e cobrir com teste de API.
 5. **Extrato**
    - consulta paginada e saldo após cada lançamento.
 6. **Qualidade e observabilidade**
-   - Problem Details, correlation ID, métricas, OpenAPI e revisão do README.
+   - correlation ID, métricas, OpenAPI e revisão do README. O formato Problem Details entrou na fase 2.5.
 7. **Segurança**
    - autenticação, autorização e isolamento entre clientes.
 8. **Redis com propósito**

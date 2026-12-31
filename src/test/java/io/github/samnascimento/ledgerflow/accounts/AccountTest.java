@@ -52,6 +52,51 @@ class AccountTest {
         assertThat(account.getBalanceCents()).isEqualTo(-10_000);
     }
 
+    @Test
+    void blockedAccountRefusesDebitAndCreditKeepingBalance() {
+        Account account = Account.openCustomer(BRL);
+        account.credit(100);
+        account.block();
+
+        assertThatThrownBy(() -> account.credit(50)).isInstanceOf(AccountBlockedException.class);
+        assertThatThrownBy(() -> account.debit(50)).isInstanceOf(AccountBlockedException.class);
+        assertThat(account.getBalanceCents()).isEqualTo(100);
+    }
+
+    @Test
+    void blockingAndActivatingTwiceHaveNoFurtherEffect() {
+        Account account = Account.openCustomer(BRL);
+
+        account.block();
+        account.block();
+        assertThat(account.getStatus()).isEqualTo(AccountStatus.BLOCKED);
+
+        account.activate();
+        account.activate();
+        assertThat(account.getStatus()).isEqualTo(AccountStatus.ACTIVE);
+    }
+
+    @Test
+    void reactivatedAccountAcceptsMovementsAgain() {
+        Account account = Account.openCustomer(BRL);
+        account.block();
+        account.activate();
+
+        account.credit(100);
+        account.debit(40);
+
+        assertThat(account.getBalanceCents()).isEqualTo(60);
+    }
+
+    @Test
+    void clearingAccountCannotBeBlocked() {
+        Account account = Account.openClearing(BRL);
+
+        assertThatThrownBy(account::block)
+                .isInstanceOf(InvalidAccountOperationException.class);
+        assertThat(account.getStatus()).isEqualTo(AccountStatus.ACTIVE);
+    }
+
     @ParameterizedTest
     @ValueSource(longs = {0, -1, Long.MIN_VALUE})
     void nonPositiveAmountsAreRejected(long amount) {

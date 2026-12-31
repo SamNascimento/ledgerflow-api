@@ -52,6 +52,12 @@ class LedgerSchemaConstraintsTest {
                 .isEqualTo(-10_000);
     }
 
+    @Test
+    void blockedClearingAccountIsRejected() {
+        assertViolation(() -> insertAccount("CLEARING", "BLOCKED", "BRL", 0),
+                CHECK_VIOLATION, "ck_accounts_clearing_active");
+    }
+
     @ParameterizedTest
     @CsvSource({
             "SAVINGS,  ACTIVE, BRL, ck_accounts_type",

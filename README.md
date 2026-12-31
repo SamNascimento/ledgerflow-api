@@ -2,8 +2,6 @@
 
 API de ledger transacional em Java e Spring Boot. O escopo, as regras de domínio e as fases de entrega estão em [`docs/project-brief.md`](docs/project-brief.md).
 
-O projeto está na fase 1 (bootstrap): a aplicação sobe, conecta no PostgreSQL e expõe um health check. Ainda não há regras de negócio financeiras.
-
 ## Pré-requisitos
 
 - JDK 25 (Eclipse Temurin), com `JAVA_HOME` apontando para ele
