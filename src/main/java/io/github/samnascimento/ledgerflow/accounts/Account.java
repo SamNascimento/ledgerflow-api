@@ -66,23 +66,56 @@ public class Account {
         return new Account(AccountType.CLEARING, currency);
     }
 
+    /**
+     * Impede novos débitos e créditos. Repetir o bloqueio não muda nada.
+     *
+     * @throws InvalidAccountOperationException se for a conta de compensação, da qual todos os
+     *         depósitos dependem
+     */
+    public void block() {
+        if (type == AccountType.CLEARING) {
+            throw new InvalidAccountOperationException(
+                    "Clearing account cannot be blocked: " + id);
+        }
+        status = AccountStatus.BLOCKED;
+    }
+
+    public void activate() {
+        status = AccountStatus.ACTIVE;
+    }
+
+    /**
+     * Credita a conta.
+     *
+     * @throws AccountBlockedException se a conta estiver bloqueada
+     */
     public void credit(long amountCents) {
         requirePositive(amountCents);
+        requireActive();
         balanceCents = Math.addExact(balanceCents, amountCents);
     }
 
     /**
      * Debita a conta. Só a conta de compensação pode ficar negativa.
      *
+     * @throws AccountBlockedException se a conta estiver bloqueada
      * @throws InsufficientBalanceException se uma conta de cliente ficaria negativa
      */
     public void debit(long amountCents) {
         requirePositive(amountCents);
+        requireActive();
         long newBalance = Math.subtractExact(balanceCents, amountCents);
         if (type == AccountType.CUSTOMER && newBalance < 0) {
             throw new InsufficientBalanceException(id);
         }
         balanceCents = newBalance;
+    }
+
+    // A regra fica na entidade para valer em qualquer caso de uso que movimente saldo.
+    private void requireActive() {
+        if (status == AccountStatus.BLOCKED) {
+            throw new AccountBlockedException(id);
+        }
     }
 
     private static void requirePositive(long amountCents) {

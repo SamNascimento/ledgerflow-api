@@ -69,5 +69,6 @@ Consequências:
 ## Fora desta decisão
 
 - Aplicação do status `BLOCKED` nas movimentações (fase 3).
+  - Atualização de 29/12/2026 (issue #4): antecipada para a fase 2.5. `Account.credit` e `Account.debit` recusam conta bloqueada, e a migration V2 impede o bloqueio da conta de compensação.
 - Provisionamento e unicidade da conta de compensação (fase 3).
 - Índice `(account_id, line_sequence)` para o extrato (fase 5).
